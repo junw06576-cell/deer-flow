@@ -6,9 +6,7 @@
 #   - 目标目录已是 git 仓库（remote 指向 TFS）→ 增量 pull（日常更新走这里）
 #   - 目标目录不存在 / 不是 git 仓库 / remote 不对 → 挪走旧目录 + 全量 clone（首次或重置）
 #
-# 用法（PAT 已内置默认值，通常直接运行即可；如需覆盖见下）：
-#   1. 直接运行：bash pull-reg-auto-req-analysis.sh
-#   2. 覆盖 PAT：export TFS_PAT="其他PAT" 后运行，或 bash pull-reg-auto-req-analysis.sh "其他PAT"
+# 用法：设置 TFS_PAT 后运行，或 bash pull-reg-auto-req-analysis.sh "<PAT>"
 set -uo pipefail
 
 SKILL_DIR="/opt/deer-flow/skills/public/reg-auto-req-analysis-offline"
@@ -21,68 +19,9 @@ SKILLS_PUBLIC="$(dirname "$SKILL_DIR")"
 BACKUP_ROOT="${BACKUP_ROOT:-/opt/deer-flow/backups}"
 REPO_URL="http://tfs2018-web.winning.com.cn:8080/tfs/WinCode/Skill/_git/reg-auto-req-analysis-offline"
 
-# ---- PAT：已写死默认，环境变量 TFS_PAT 或位置参数仍可覆盖 ----
-PAT="${TFS_PAT:-}"
-[ -z "$PAT" ] && [ $# -ge 1 ] && PAT="$1"
-[ -z "$PAT" ] && PAT="dcfwxvnbtg66lkdtezus5l77yrrz5fqnzlsmwwhi2n3hp7izavma"
-
-# TFS 2018 basic auth：直接注入 Authorization 头
-# （credential store 的空用户名条目在 Linux git 上不兼容，会回退交互提示，故不用）
-AUTH_B64="$(printf '%s' ":$PAT" | base64 -w0)"
-gitc() { git -c http.extraHeader="AUTHORIZATION: Basic ${AUTH_B64}" "$@"; }
-
-# ---- 热加载：以管理员身份登录后通知 Gateway 重新扫描最新 skill（不重启容器）----
-# 背景：/api/skills/reload 是 admin-only 的 POST，受「CSRF 双重提交 + admin 角色」双重保护。
-#   · 内部 token（X-DeerFlow-Internal-Token）角色为 internal，不满足 admin，调不动；
-#   · 故采用「管理员登录拿 session + CSRF」方式（运维手册「方式B」修正版）。
-#   管理员凭据可用环境变量 DEER_FLOW_ADMIN_EMAIL / DEER_FLOW_ADMIN_PASSWORD 覆盖，
-#   未设置时回退到下方默认值。
-hot_reload() {
-  local BASE_URL="http://127.0.0.1:2026"
-  local ADMIN_EMAIL="${DEER_FLOW_ADMIN_EMAIL:-506391157@qq.com}"
-  local ADMIN_PASS="${DEER_FLOW_ADMIN_PASSWORD:-Admin@123}"
-  local CJ="/tmp/deerflow_reload.cookies"
-  rm -f "$CJ"
-
-  # 1) 管理员登录
-  #    注意：login/local 用 OAuth2PasswordRequestForm 解析，只认【表单】字段
-  #    username / password（username 填邮箱），不认 JSON、也不认 email 字段名。
-  local LOGIN_BODY
-  LOGIN_BODY="$(curl -s -c "$CJ" \
-    --data-urlencode "username=$ADMIN_EMAIL" \
-    --data-urlencode "password=$ADMIN_PASS" \
-    "$BASE_URL/api/v1/auth/login/local")"
-
-  if ! grep -q "access_token" "$CJ"; then
-    echo "  ⚠ 管理员登录失败，跳过热加载。"
-    echo "    服务端响应：$LOGIN_BODY"
-    echo "    （可能原因：密码错误 / 邮箱不在 config.yaml 的 auth.admin_emails / 服务不可达）"
-    echo "    skill 文件已就位，待 Gateway 下次自然重载或人工处理即可。"
-    rm -f "$CJ"
-    return 0
-  fi
-
-  # 2) 取出 csrf_token（cookie jar 末列即 value）
-  local CSRF
-  CSRF="$(grep "csrf_token" "$CJ" | awk '{print $NF}')"
-  if [ -z "$CSRF" ]; then
-    echo "  ⚠ 未能获取 CSRF token，跳过热加载。"
-    echo "    skill 文件已就位，待 Gateway 下次自然重载或人工处理即可。"
-    rm -f "$CJ"
-    return 0
-  fi
-
-  # 3) 带 session + CSRF 双重提交，触发 reload
-  echo "===== [热加载] 通知 Gateway 重新扫描 skill ====="
-  local RESP
-  RESP="$(curl -s -b "$CJ" -H "X-CSRF-Token: $CSRF" -X POST "$BASE_URL/api/skills/reload")"
-  if echo "$RESP" | grep -q '"success" *: *true'; then
-    echo "  ✔ 热加载成功：$RESP"
-  else
-    echo "  ⚠ 热加载接口返回异常（$RESP）。skill 文件已就位，未自动重启 gateway，待 Gateway 下次自然重载或人工处理即可。"
-  fi
-  rm -f "$CJ"
-}
+source "$(dirname -- "${BASH_SOURCE[0]}")/skill-sync-common.sh"
+skill_sync_auth "${1:-}" || exit 1
+KEEP="$(skill_sync_retention)" || exit 1
 
 # ---- 清理 skills/public 下的历史备份残留（会劫持同名正式 skill），两种模式都执行 ----
 stale="$(ls -d "${SKILLS_PUBLIC}/${SKILL_NAME}".old.* 2>/dev/null || true)"
@@ -157,13 +96,8 @@ echo ""
 # 仅在 clone + 验证成功之后执行：失败分支已 exit，备份一定还留着可供回滚。
 # 默认保留最近 3 份（BACKUP_KEEP 覆盖，0 = 全删）。名字末段是 YYYYMMDD_HHMMSS，
 # 字典序即时间序，所以 sort 后取头部之外的全部删掉。
-KEEP="${BACKUP_KEEP:-3}"
 echo "===== 备份保留（保留最近 ${KEEP} 份）====="
-ls -1d "${BACKUP_ROOT}/${SKILL_NAME}".old.* 2>/dev/null | sort | head -n -"${KEEP}" | while read -r d; do
-  echo "  - 清理旧备份: $d"
-  rm -rf "$d"
-done
-echo "  ✔ 当前保留: $(ls -1d "${BACKUP_ROOT}/${SKILL_NAME}".old.* 2>/dev/null | wc -l) 份"
+prune_skill_backups "$BACKUP_ROOT" "$SKILL_NAME" "$KEEP" || echo "  ⚠ 清理旧备份失败"
 
 hot_reload
 echo "完成。备份目录: ${BACKUP_DIR}（保留最近 ${KEEP} 份，BACKUP_KEEP=0 可全删）"

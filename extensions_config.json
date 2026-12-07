@@ -3,6 +3,34 @@
     "my_package.mcp.auth:build_auth_interceptor"
   ],
   "mcpServers": {
+    "regbi-code-graph": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10910/products/regbi/mcp",
+      "headers": {},
+      "description": "区域卫生决策支持系统代码图谱 — 路由、调用链、影响分析、跨项目代码、模块/类/方法定位"
+    },
+    "regbi-database": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10911/products/regbi/mcp",
+      "headers": {},
+      "description": "区域卫生决策支持系统数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "regbi-requirements-history": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10912/products/regbi/mcp",
+      "headers": {},
+      "description": "区域卫生决策支持系统需求历史 — 历史业务背景、工作项关系、验收条件、附件清单与变更原因"
+    },
+    "regbi-source-code": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10913/products/regbi/mcp",
+      "headers": {},
+      "description": "区域卫生决策支持系统源码 — 源码搜索、类/方法/控制器路由/MyBatis映射符号定位"
+    },
     "tfs-requirements": {
       "enabled": true,
       "type": "http",
@@ -310,6 +338,118 @@
       "url": "http://172.16.0.153:10911/products/ics/mcp",
       "headers": {},
       "description": "ICS数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "bms-code-graph": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10910/products/bms/mcp",
+      "headers": {},
+      "description": "基础应用代码图谱 — 路由、调用链、影响分析、跨项目代码、模块/类/方法定位"
+    },
+    "bms-database": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10911/products/bms/mcp",
+      "headers": {},
+      "description": "基础应用数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "bms-requirements-history": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10912/products/bms/mcp",
+      "headers": {},
+      "description": "基础应用需求历史 — 历史业务背景、工作项关系、验收条件、附件清单与变更原因"
+    },
+    "bms-source-code": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10913/products/bms/mcp",
+      "headers": {},
+      "description": "基础应用源码 — 源码搜索、类/方法/控制器路由/MyBatis映射符号定位"
+    },
+    "dqms-code-graph": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10910/products/dqms/mcp",
+      "headers": {},
+      "description": "数据质控代码图谱 — 路由、调用链、影响分析、跨项目代码、模块/类/方法定位"
+    },
+    "dqms-database": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10911/products/dqms/mcp",
+      "headers": {},
+      "description": "数据质控数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "dqms-requirements-history": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10912/products/dqms/mcp",
+      "headers": {},
+      "description": "数据质控需求历史 — 历史业务背景、工作项关系、验收条件、附件清单与变更原因"
+    },
+    "dqms-source-code": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10913/products/dqms/mcp",
+      "headers": {},
+      "description": "数据质控源码 — 源码搜索、类/方法/控制器路由/MyBatis映射符号定位"
+    },
+    "zcml-code-graph": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10910/products/zcml/mcp",
+      "headers": {},
+      "description": "数据资源目录代码图谱 — 路由、调用链、影响分析、跨项目代码、模块/类/方法定位"
+    },
+    "zcml-database": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10911/products/zcml/mcp",
+      "headers": {},
+      "description": "数据资源目录数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "zcml-requirements-history": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10912/products/zcml/mcp",
+      "headers": {},
+      "description": "数据资源目录需求历史 — 历史业务背景、工作项关系、验收条件、附件清单与变更原因"
+    },
+    "zcml-source-code": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10913/products/zcml/mcp",
+      "headers": {},
+      "description": "数据资源目录源码 — 源码搜索、类/方法/控制器路由/MyBatis映射符号定位"
+    },
+    "hsb-code-graph": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10910/products/hsb/mcp",
+      "headers": {},
+      "description": "服务总线代码图谱 — 路由、调用链、影响分析、跨项目代码、模块/类/方法定位"
+    },
+    "hsb-database": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10911/products/hsb/mcp",
+      "headers": {},
+      "description": "服务总线数据库图谱 — 表、字段、读写关系、文档说明"
+    },
+    "hsb-requirements-history": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10912/products/hsb/mcp",
+      "headers": {},
+      "description": "服务总线需求历史 — 历史业务背景、工作项关系、验收条件、附件清单与变更原因"
+    },
+    "hsb-source-code": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://172.16.0.153:10913/products/hsb/mcp",
+      "headers": {},
+      "description": "服务总线源码 — 源码搜索、类/方法/控制器路由/MyBatis映射符号定位"
     }
   },
   "skills": {}

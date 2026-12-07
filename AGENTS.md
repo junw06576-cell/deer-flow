@@ -76,6 +76,8 @@ Scheduled-task note:
 
 ## Commands: Root vs. Module
 
+The RegionalHealth TFS skill sync entry points live in `scripts/`. The offline requirements-analysis entry point updates a whole repository checkout. The hardware entry point fetches the playbook `main` branch into a bare cache outside `skills/` and publishes only `skills/reg-hardware-resource`. Keep credential handling and Gateway hot reload in `scripts/skill-sync-common.sh`. The hardware package is staged beside its destination and its backups belong outside the skill discovery tree.
+
 **Root `make` targets drive the whole stack** (run from the repo root):
 
 ```bash
